@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Bøllefrø AS - Frø til alle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* 
+      Definerer fargevariabler for enklere vedlikehold og konsistent fargebruk. 
+      Variabler gjør det også enkelt å endre tema farger senere, f.eks. for mørk modus.
+    */
+    :root {
+      --gronn-mork: #004400;
+      --gronn-lys: #006600;
+      --gronn-bakgrunn: #f5fdf5;
+      --tekst-farge: #222;
+      --tekst-lite: #555;
+      --orange-aksent: #ffa500;
+      --feil-farge: #aa0000;
+      --skygge-gronn: rgba(0, 128, 0, 0.15);
+      --bakgrunn-mork: #121212;
+      --tekst-mork: #e0e0e0;
+      --gronn-mork-modus: #0a7a0a;
+      --gronn-mork-modus-hover: #0c930c;
+      --bakgrunn-kort-mork: #223322;
+    }
+
+    /*
+      Body er hovedområdet for siden. 
+      Her bruker vi et lettlest sans-serif font, behagelig fargekontrast og maks bredde for
+      god lesbarhet på store skjermer.
+      Scroll-behavior smooth gjør at intern-link hopping blir penere.
+    */
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: white;
+      color: var(--tekst-farge);
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+      transition: background-color 0.4s ease, color 0.4s ease; /* myk overgang ved mørk modus */
+      scroll-behavior: smooth;
+    }
+
+    /* Lenker har grønn farge og ingen understrek som standard */
+    a {
+      color: var(--gronn-mork);
+      text-decoration: none;
+    }
+
+    /* Når man hovrer eller fokuserer (tabbing), blir lenken understreket og får tydelig oransje fokusramme */
+    a:hover,
+    a:focus {
+      text-decoration: underline;
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 3px;
+    }
+
+    /* Hopp-til-innhold-lenke (for tilgjengelighet) er skjult bortsett fra når den fokuseres */
+    #skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--gronn-mork);
+      color: white;
+      padding: 8px 16px;
+      z-index: 100;
+      transition: top 0.3s ease;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    #skip-link:focus {
+      top: 0; /* lar brukere hoppe direkte til hovedinnholdet */
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 2px;
+    }
+
+    /* Header med logo og overskrift */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px; /* luft mellom bilde og tekst */
+      margin-bottom: 30px;
+      border-bottom: 3px solid var(--gronn-mork); /* tydelig bunnlinje */
+      padding-bottom: 16px;
+    }
+
+    /* Logo-størrelse og avrundede kanter for moderne utseende */
+    header img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    /* Overskriften i header med stor og tydelig grønn tekst */
+    header h1 {
+      font-size: 2.6rem;
+      margin: 0;
+      color: var(--gronn-mork);
+      font-weight: 700;
+    }
+
+    /* Navigasjonsmeny styles */
+    nav {
+      margin-bottom: 35px;
+      text-align: center;
+    }
+
+    /* Navigasjonslenker som knapper, med grønn bakgrunn og hvit tekst for gode klikkbare områder */
+    nav a {
+      background-color: var(--gronn-mork);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      margin: 0 8px 12px 8px;
+      display: inline-block;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    /* Hover og fokus-effekt på navigasjonsknapper for bedre tilgjengelighet */
+    nav a:hover,
+    nav a:focus {
+      background-color: var(--gronn-lys);
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 3px;
+    }
+
+    /* Knapper for å slå mørk modus på og av */
+    #toggle-mork-modus {
+      background-color: var(--gronn-mork);
+      color: white;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+
+    #toggle-mork-modus:hover,
+    #toggle-mork-modus:focus {
+      background-color: var(--gronn-lys);
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 3px;
+    }
+
+    /* Stiler for introduksjonsteksten */
+    main p.intro {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.5;
+      font-style: italic;
+      color: var(--tekst-lite);
+    }
+
+    /* Grid layout for produkter: flere kolonner som tilpasses screen-bredde */
+    #produkter {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 50px;
+    }
+
+    /* Kort for hvert frø med bakgrunn, skygge og avrundede hjørner */
+    .fro-kort {
+      background-color: var(--bakgrunn-kort-mork);
+      border-radius: 12px;
+      border: 1px solid #444;
+      box-shadow: 3px 3px 12px var(--skygge-gronn);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    /* Hover- og fokus-effekt som skalerer kortet litt og legger på oransje ramme og skygge */
+    .fro-kort:focus-within,
+    .fro-kort:hover {
+      transform: scale(1.05);
+      outline: 3px solid var(--orange-aksent);
+      box-shadow: 3px 3px 20px rgba(255, 165, 0, 0.8);
+      z-index: 5; /* gjør at kortet alltid vises over andre når aktiv */
+    }
+
+    /* Bilder i kortene har fast høyde og blir beskåret pent */
+    .fro-bilde {
+      height: 220px;
+      background-color: #e6f3e6;
+      overflow: hidden;
+    }
+
+    .fro-bilde img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* fikser at bildet alltid fyller området */
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    /* Når man hover/fokuserer kortet, zoomes bildet lett for en fin effekt */
+    .fro-kort:hover .fro-bilde img,
+    .fro-kort:focus-within .fro-bilde img {
+      transform: scale(1.05);
+    }
+
+    /* Info-området i kortet med padding og flex for plassering */
+    .fro-info {
+      padding: 18px 22px 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Navnet på frøet er stort og grønt */
+    .fro-navn {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gronn-mork);
+      margin-bottom: 10px;
+      text-transform: capitalize;
+    }
+
+    /* Beskrivelse med litt mindre tekst i kursiv og grønnfarge */
+    .fro-beskrivelse {
+      flex-grow: 1;
+      font-style: italic;
+      color: #2f4f2f;
+      margin-bottom: 14px;
+    }
+
+    /* Pris og tilgjengelighet er markert med tykkere tekst og grønn farge */
+    .fro-pris,
+    .fro-tilgjengelighet {
+      font-weight: 600;
+      color: var(--gronn-lys);
+      margin-bottom: 6px;
+    }
+
+    /* Skjemastiler */
+    form {
+      max-width: 520px;
+      background-color: #f9fff9;
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 2px 2px 10px rgba(0, 100, 0, 0.12);
+      border: 1px solid #444;
+      margin-bottom: 70px;
+    }
+
+    /* Beskrivelsen over skjemaet gir brukerveiledning */
+    form p#form-beskrivelse {
+      margin-bottom: 22px;
+      font-style: italic;
+      color: var(--tekst-lite);
+      font-size: 1rem;
+    }
+
+    /* Labels er tydelige med grønn farge og ekstra mellomrom */
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--gronn-mork);
+    }
+
+    /* Inputs og select elementer fyller bredde, har padding og rundede kanter */
+    input,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      margin-top: 6px;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+      font-family: inherit;
+    }
+
+    /* Fokusstil på input gir grønn kant og lett grønn bakgrunn */
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--gronn-mork);
+      box-shadow: 0 0 10px var(--gronn-lys);
+      background-color: #e6f4e6;
+    }
+
+    /* Send-knappen er tydelig med grønn bakgrunn, hvit tekst og større størrelse */
+    input[type="submit"] {
+      margin-top: 30px;
+      background-color: var(--gronn-mork);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+
+    /* Hover- og fokusstil på send-knappen for tydelig interaksjon */
+    input[type="submit"]:hover,
+    input[type="submit"]:focus {
+      background-color: var(--gronn-lys);
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 3px;
+    }
+
+    /* Feilmeldinger i skjema vises i rød farge */
+    .feilmelding {
+      color: var(--feil-farge);
+      font-size: 0.95rem;
+      margin-top: 6px;
+      min-height: 1.2em;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Skjuler feilmeldinger når det ikke er feil */
+    .feilmelding.hidden {
+      display: none;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Tilbakemelding ved vellykket innsending */
+    #tilbakemelding {
+      margin-top: 26px;
+      padding: 15px 20px;
+      border-radius: 10px;
+      background-color: #ddffdd;
+      border: 2px solid #00aa00;
+      color: var(--gronn-lys);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: none; /* Skjult til brukt */
+    }
+
+    /* Kontakt-seksjon med mer luftig tekst */
+    #kontakt {
+      margin-bottom: 70px;
+      font-size: 1.1rem;
+      color: var(--tekst-farge);
+      line-height: 1.5;
+    }
+
+    /* Kontakt lenker har samme farge som navigasjon for konsistens */
+    #kontakt a {
+      font-weight: 600;
+      color: var(--gronn-mork);
+    }
+
+    /* Footer med lett farge og liten skrift */
+    footer {
+      font-size: 0.9rem;
+      color: var(--tekst-lite);
+      border-top: 1px solid #ccc;
+      padding: 18px 0 30px;
+      text-align: center;
+    }
+
+    footer a {
+      margin: 0 10px;
+    }
+
+    footer a:hover,
+    footer a:focus {
+      color: var(--gronn-lys);
+    }
+
+    /* Tilbake til toppen knapp på fast posisjon, skjult til man scroller ned */
+    #tilbake-til-toppen {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: var(--gronn-mork);
+      color: white;
+      border: none;
+      padding: 14px 18px;
+      border-radius: 50%;
+      font-size: 26px;
+      cursor: pointer;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 0 14px var(--gronn-mork);
+      transition: background-color 0.3s ease;
+      user-select: none;
+      line-height: 1;
+    }
+
+    #tilbake-til-toppen:hover,
+    #tilbake-til-toppen:focus {
+      background-color: var(--gronn-lys);
+      outline: 3px solid var(--orange-aksent);
+      outline-offset: 3px;
+    }
+
+    /*
+      Mørk modus endrer bakgrunn, farger og enkelte elementer til mørkere versjoner
+      for bedre lesbarhet i svakt lys og å skape en behagelig brukeropplevelse.
+    */
+    body.mork-modus {
+      background-color: var(--bakgrunn-mork);
+      color: var(--tekst-mork);
+    }
+
+    body.mork-modus header h1 {
+      color: #99cc99;
+    }
+
+    body.mork-modus nav a {
+      background-color: var(--gronn-mork-modus);
+      color: var(--tekst-mork);
+    }
+
+    body.mork-modus nav a:hover,
+    body.mork-modus nav a:focus {
+      background-color: var(--gronn-mork-modus-hover);
+      outline-color: var(--orange-aksent);
+    }
+
+    body.mork-modus .fro-kort {
+      background-color: var(--bakgrunn-kort-mork);
+      border-color: #557755;
+      box-shadow: 2px 2px 10px rgba(50, 90, 50, 0.7);
+    }
+
+    body.mork-modus .fro-navn,
+    body.mork-modus .fro-beskrivelse,
+    body.mork-modus .fro-pris,
+    body.mork-modus .fro-tilgjengelighet {
+      color: #ccffcc;
+    }
+
+    body.mork-modus form {
+      background-color: #222;
+      border-color: #557755;
+      box-shadow: 1px 1px 7px rgba(50, 90, 50, 0.7);
+    }
+
+    body.mork-modus input,
+    body.mork-modus select {
+      background-color: #222;
+      color: #eee;
+      border-color: #557755;
+    }
+
+    body.mork-modus input:focus,
+    body.mork-modus select:focus {
+      background-color: #224422;
+      border-color: var(--gronn-mork-modus-hover);
+      box-shadow: 0 0 8px var(--gronn-mork-modus-hover);
+    }
+
+    body.mork-modus input[type="submit"] {
+      background-color: var(--gronn-mork-modus);
+    }
+
+    body.mork-modus input[type="submit"]:hover,
+    body.mork-modus input[type="submit"]:focus {
+      background-color: var(--gronn-mork-modus-hover);
+    }
+
+    /* Responsivt design for små skjermer */
+    @media (max-width: 600px) {
+      body {
+        padding: 15px 10px;
+      }
+
+      nav a {
+        margin: 6px 5px;
+        padding: 12px 16px;
+        font-size: 1rem;
+      }
+
+      #toggle-mork-modus {
+        max-width: 100%;
+      }
+
+      form {
+        padding: 20px 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Hopp-til-innhold-lenke for tilgjengelighet -->
+  <a href="#main-innhold" id="skip-link">Hopp til hovedinnhold</a>
+
+  <header>
+    <!-- Logo og sidenavn -->
+    <img src="https://cdn-icons-png.flaticon.com/512/1973/1973943.png" alt="Bøllefrø-logo" />
+    <h1>Bøllefrø AS</h1>
+  </header>
+
+  <main id="main-innhold">
+    <p class="intro">Velkommen til Bøllefrø! Vi tilbyr et bredt utvalg av frø til deg som elsker hagearbeid. Siden vår er spesielt
+      tilpasset for svaksynte og blinde, slik at du kan nyte den terapeutiske opplevelsen med planter.</p>
+
+    <!-- Knapp for å slå på eller av mørk modus -->
+    <button id="toggle-mork-modus" aria-pressed="false" aria-label="Slå på eller av mørk modus" aria-live="polite">Slå på
+      mørk modus</button>
+
+    <!-- Navigasjon med lenker til seksjoner -->
+    <nav aria-label="Hovednavigasjon">
+      <a href="#produkter">Frøtyper</a>
+      <a href="#bestilling">Registrering og bestilling</a>
+      <a href="#kontakt">Kontakt oss</a>
+    </nav>
+
+    <!-- Seksjon som viser produktene/frøtypene i kort -->
+    <section id="produkter" aria-labelledby="produkter-tittel" tabindex="-1">
+      <h2 id="produkter-tittel">Våre frøtyper</h2>
+
+      <article tabindex="0" class="fro-kort" aria-label="Solsikke frø">
+        <div class="fro-bilde">
+          <img src="bollefrooo.jpg.webp" alt="Solsikke frø - store gule blomster" loading="lazy" />
+        </div>
+        <div class="fro-info">
+          <div class="fro-navn">Solsikke</div>
+          <div class="fro-beskrivelse">Store gule blomster, lett å dyrke</div>
+          <div class="fro-pris">Pris: 30 NOK</div>
+          <div class="fro-tilgjengelighet">Tilgjengelig: På lager</div>
+        </div>
+      </article>
+
+      <article tabindex="0" class="fro-kort" aria-label="Gulrot frø">
+        <div class="fro-bilde">
+          <img src="gulrotfroooo.jpg.jpg" alt="Gulrot frø - sunn og sprø" loading="lazy" />
+        </div>
+        <div class="fro-info">
+          <div class="fro-navn">Gulrot</div>
+          <div class="fro-beskrivelse">Sunn og sprø, perfekt for hagen</div>
+          <div class="fro-pris">Pris: 25 NOK</div>
+          <div class="fro-tilgjengelighet">Tilgjengelig: På lager</div>
+        </div>
+      </article>
+
+      <article tabindex="0" class="fro-kort" aria-label="Rosmarin frø">
+        <div class="fro-bilde">
+          <img src="rosmarinfrooo.jpg.webp" alt="Rosmarin frø - frisk urt med sterk aroma" loading="lazy" />
+        </div>
+        <div class="fro-info">
+          <div class="fro-navn">Rosmarin</div>
+          <div class="fro-beskrivelse">Frisk urt med sterk aroma</div>
+          <div class="fro-pris">Pris: 40 NOK</div>
+          <div class="fro-tilgjengelighet">Tilgjengelig: Begrenset</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bestillingsskjema -->
+    <section id="bestilling" aria-labelledby="bestilling-tittel" tabindex="-1">
+      <h2 id="bestilling-tittel">Registrer deg og bestill frø</h2>
+      <form id="bestilling-skjema" aria-describedby="form-beskrivelse" novalidate>
+        <p id="form-beskrivelse">Fyll ut skjemaet for å registrere deg som kunde og bestille frø. Alle felt med * må fylles ut.</p>
+
+        <label for="navn">Fullt navn *</label>
+        <input type="text" id="navn" name="navn" required aria-required="true" aria-describedby="navn-error" />
+        <div id="navn-error" class="feilmelding hidden" aria-live="assertive" aria-relevant="additions"></div>
+
+        <label for="epost">E-postadresse *</label>
+        <input type="email" id="epost" name="epost" required aria-required="true" aria-describedby="epost-error" />
+        <div id="epost-error" class="feilmelding hidden" aria-live="assertive" aria-relevant="additions"></div>
+
+        <label for="adresse">Adresse *</label>
+        <input type="text" id="adresse" name="adresse" required aria-required="true" aria-describedby="adresse-error" />
+        <div id="adresse-error" class="feilmelding hidden" aria-live="assertive" aria-relevant="additions"></div>
+
+        <label for="frotype">Velg frøtype *</label>
+        <select id="frotype" name="frotype" required aria-required="true" aria-describedby="frotype-error">
+          <option value="">--Velg--</option>
+          <option value="Solsikke">Solsikke</option>
+          <option value="Gulrot">Gulrot</option>
+          <option value="Rosmarin">Rosmarin</option>
+        </select>
+        <div id="frotype-error" class="feilmelding hidden" aria-live="assertive" aria-relevant="additions"></div>
+
+        <label for="antall">Antall pakker *</label>
+        <input type="number" id="antall" name="antall" min="1" value="1" required aria-required="true" aria-describedby="antall-error" />
+        <div id="antall-error" class="feilmelding hidden" aria-live="assertive" aria-relevant="additions"></div>
+
+        <input type="submit" value="Send bestilling" aria-live="polite" />
+      </form>
+      <div id="tilbakemelding" role="alert" aria-live="assertive" tabindex="-1"></div>
+    </section>
+  </main>
+
+  <!-- Kontaktinformasjon -->
+  <section id="kontakt" aria-labelledby="kontakt-tittel" tabindex="-1">
+    <h2 id="kontakt-tittel">Kontakt oss</h2>
+    <p>Spørsmål? Ta kontakt på <a href="mailto:post@bollefro.no">post@bollefro.no</a> eller ring oss på <a href="tel:+4722334455">22
+        33 44 55</a>.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p><a href="#produkter">Tilbake til toppen</a> | <a href="#kontakt">Kontaktinformasjon</a> | <a href="#bestilling">Bestillingsskjema</a></p>
+  </footer>
+
+  <!-- Knapp for å navigere raskt til toppen av siden -->
+  <button id="tilbake-til-toppen" aria-label="Tilbake til toppen" title="Tilbake til toppen">↑</button>
+
+  <script>
+    /*
+      Script for å slå på og av mørk modus.
+      Dette gjøres ved å legge til/fjerne en klasse på body, og oppdatere knappeteksten og aria-attributter.
+    */
+    const toggleButton = document.getElementById('toggle-mork-modus');
+    toggleButton.addEventListener('click', () => {
+      document.body.classList.toggle('mork-modus');
+      const aktiv = document.body.classList.contains('mork-modus');
+      toggleButton.setAttribute('aria-pressed', aktiv);
+      toggleButton.textContent = aktiv ? 'Slå av mørk modus' : 'Slå på mørk modus';
+    });
+
+    /*
+      Viser "tilbake til toppen"-knappen når brukeren har scrollet mer enn 300px ned.
+      Knappen skjules igjen hvis brukeren scroller opp.
+    */
+    const tilbaketoppKnapp = document.getElementById('tilbake-til-toppen');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        tilbaketoppKnapp.style.display = 'block';
+      } else {
+        tilbaketoppKnapp.style.display = 'none';
+      }
+    });
+
+    // Scroll tilbake til toppen med smooth animasjon når knapp trykkes
+    tilbaketoppKnapp.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /*
+      Funksjon for å vise eller skjule feilmeldinger under skjema
+      Bruker klassen "hidden" for å gjøre det usynlig uten å ta plass.
+    */
+    function visFeilmelding(id, melding, show = true) {
+      const element = document.getElementById(id);
+      if (show) {
+        element.textContent = melding;
+        element.classList.remove('hidden');
+      } else {
+        element.textContent = '';
+        element.classList.add('hidden');
+      }
+    }
+
+    // Referanser til skjema og tilbakemeldingsområde
+    const skjema = document.getElementById('bestilling-skjema');
+    const tilbakemelding = document.getElementById('tilbakemelding');
+
+    // Feilmeldinger som vises ved valideringsfeil
+    const feilmeldinger = {
+      navn: 'Vennligst fyll inn fullt navn.',
+      epost: 'Vennligst skriv inn en gyldig e-postadresse.',
+      adresse: 'Vennligst fyll inn adresse.',
+      frotype: 'Vennligst velg en frøtype.',
+      antall: 'Antall må være 1 eller mer.'
+    };
+
+    // Håndtering av skjema-innsending med validering
+    skjema.addEventListener('submit', (event) => {
+      event.preventDefault(); // Forhindre vanlig innsending
+
+      tilbakemelding.style.display = 'none';
+      let gyldig = true; // Flag for valideringsresultat
+      let fokusfelt = null; // Første felt med feil for fokus
+
+      // Skjul alle feilmeldinger først
+      Object.keys(feilmeldinger).forEach(field => {
+        visFeilmelding(field + '-error', '', false);
+      });
+
+      // Hent inputverdier fra skjema
+      const data = {
+        navn: skjema.elements['navn'].value.trim(),
+        epost: skjema.elements['epost'].value.trim(),
+        adresse: skjema.elements['adresse'].value.trim(),
+        frotype: skjema.elements['frotype'].value,
+        antall: skjema.elements['antall'].value
+      };
+
+      // Valider hvert felt og vis relevant feilmelding ved feil
+      if (!data.navn) {
+        visFeilmelding('navn-error', feilmeldinger.navn);
+        gyldig = false;
+        if (!fokusfelt) fokusfelt = skjema.elements['navn'];
+      }
+      const epostRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Enkelt regex for e-post
+      if (!epostRegex.test(data.epost)) {
+        visFeilmelding('epost-error', feilmeldinger.epost);
+        gyldig = false;
+        if (!fokusfelt) fokusfelt = skjema.elements['epost'];
+      }
+      if (!data.adresse) {
+        visFeilmelding('adresse-error', feilmeldinger.adresse);
+        gyldig = false;
+        if (!fokusfelt) fokusfelt = skjema.elements['adresse'];
+      }
+      if (!data.frotype) {
+        visFeilmelding('frotype-error', feilmeldinger.frotype);
+        gyldig = false;
+        if (!fokusfelt) fokusfelt = skjema.elements['frotype'];
+      }
+      if (Number(data.antall) < 1 || isNaN(Number(data.antall))) {
+        visFeilmelding('antall-error', feilmeldinger.antall);
+        gyldig = false;
+        if (!fokusfelt) fokusfelt = skjema.elements['antall'];
+      }
+
+      // Hvis validering feiler, sett fokus på første feil og stopp innsending
+      if (!gyldig) {
+        fokusfelt.focus();
+        return;
+      }
+
+      // Lagre data i localStorage for autofyll neste gang
+      localStorage.setItem('bøllefrø-kunde', JSON.stringify(data));
+
+      // Vis tilbakemelding om vellykket innsending
+      tilbakemelding.style.color = '#006600';
+      tilbakemelding.textContent = `Takk for bestillingen, ${data.navn}! Vi vil kontakte deg via e-post.`;
+      tilbakemelding.style.display = 'block';
+      tilbakemelding.focus(); // fokus for skjermlesere
+
+      skjema.reset(); // Tøm skjema etter innsending
+    });
+
+    /*
+      Når siden lastes, prøv å hente lagrete data fra localStorage og fyll ut skjema automatisk 
+      for bedre brukeropplevelse.
+    */
+    window.addEventListener('DOMContentLoaded', () => {
+      const lagret = localStorage.getItem('bøllefrø-kunde');
+      if (lagret) {
+        const data = JSON.parse(lagret);
+        Object.entries(data).forEach(([key, value]) => {
+          if (skjema.elements[key]) skjema.elements[key].value = value;
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
